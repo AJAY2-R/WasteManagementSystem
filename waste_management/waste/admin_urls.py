@@ -3,6 +3,7 @@ from waste.admin_views import indexview,collector_registration,add_product,produ
 from waste.admin_views import OrderAct,ViewCollection,ViewComplaints,userview,ComplaintSolved,manage_prod,pickup_request,ViewOrdersDeli,ViewCollectionCollector,add_stock,product_edit,CollectorList,PinCodeInsertView,PinCodeListView,RemovePinCodeView
 from django.conf.urls.static import static
 from django.conf import settings
+from django.contrib.auth.decorators import user_passes_test
 urlpatterns = [
     path('',indexview.as_view()),
     path('collectorRegistration',collector_registration.as_view()),
@@ -28,6 +29,10 @@ urlpatterns = [
     path('remove_pincode', RemovePinCodeView.as_view(),name='remove_pincode'),
     path('CollectorList',CollectorList.as_view()),
 ]+static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+_admin_only = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url="/login")
+for _p in urlpatterns:
+    _p.callback = _admin_only(_p.callback)
 
 def urls():
     return urlpatterns,'admin','admin'
